@@ -3,450 +3,152 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>My AI Hub</title>
+<title>원신 출석 체크</title>
 <style>
   :root {
     --bg: #0f1220; --panel: #171b2e; --panel2: #1f2440; --line: #2c3256;
-    --text: #e8e9f3; --dim: #9aa0c3; --gold: #e8c46a; --blue: #6aa8ff; --red: #ff6b7a; --green: #5fd38d;
+    --text: #e8e9f3; --dim: #9aa0c3; --gold: #e8c46a; --blue: #6aa8ff; --red: #ff6b7a; --green: #5fd38d; --orange: #ffb35c;
   }
   * { box-sizing: border-box; }
-  body { margin: 0; font-family: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; background: var(--bg); color: var(--text); height: 100vh; display: flex; flex-direction: column; }
-  header { display: flex; align-items: center; gap: 16px; padding: 12px 20px; border-bottom: 1px solid var(--line); background: var(--panel); }
-  header h1 { font-size: 18px; margin: 0; color: var(--gold); letter-spacing: .5px; }
-  nav { display: flex; gap: 6px; }
-  nav button { background: none; border: 1px solid transparent; color: var(--dim); padding: 7px 14px; border-radius: 8px; cursor: pointer; font-size: 14px; }
-  nav button.active { color: var(--text); border-color: var(--line); background: var(--panel2); }
-  main { flex: 1; overflow: hidden; }
-  .tab { display: none; height: 100%; }
-  .tab.active { display: flex; }
-  button.primary { background: var(--gold); color: #1a1a1a; border: none; padding: 9px 16px; border-radius: 8px; font-weight: 700; cursor: pointer; }
-  button.ghost { background: var(--panel2); color: var(--text); border: 1px solid var(--line); padding: 8px 12px; border-radius: 8px; cursor: pointer; }
-  input, textarea, select { background: var(--panel2); color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 9px 11px; font: inherit; font-size: 14px; }
-  input:focus, textarea:focus, select:focus { outline: 1px solid var(--gold); }
-
-  /* 채팅 */
-  #chat { width: 100%; }
-  .sidebar { width: 230px; border-right: 1px solid var(--line); padding: 12px; display: flex; flex-direction: column; gap: 8px; overflow-y: auto; background: var(--panel); }
-  .conv { padding: 8px 10px; border-radius: 8px; cursor: pointer; font-size: 13px; color: var(--dim); display: flex; justify-content: space-between; gap: 6px; }
-  .conv:hover { background: var(--panel2); }
-  .conv.active { background: var(--panel2); color: var(--text); }
-  .conv span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .conv .del { opacity: 0; color: var(--red); }
-  .conv:hover .del { opacity: 1; }
-  .chat-main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
-  #messages { flex: 1; overflow-y: auto; padding: 24px; display: flex; flex-direction: column; gap: 14px; }
-  .msg { max-width: 760px; width: fit-content; padding: 11px 15px; border-radius: 12px; line-height: 1.6; font-size: 15px; word-break: break-word; }
-  .msg.user { align-self: flex-end; background: #2b3566; }
-  .msg.assistant { align-self: flex-start; background: var(--panel2); border: 1px solid var(--line); }
-  .msg.error { align-self: center; background: #3a1d25; color: var(--red); font-size: 13px; }
-  .msg pre { background: #0b0d18; padding: 10px; border-radius: 8px; overflow-x: auto; font-size: 13px; }
-  .msg code { background: #0b0d18; padding: 1px 5px; border-radius: 4px; font-size: 13px; }
-  .msg pre code { padding: 0; background: none; }
-  .msg h3, .msg h4 { margin: 8px 0 4px; }
-  .msg ul, .msg ol { margin: 4px 0; padding-left: 22px; }
-  .composer { display: flex; gap: 8px; padding: 14px 24px 20px; border-top: 1px solid var(--line); }
-  .composer textarea { flex: 1; resize: none; height: 56px; }
-  .empty { margin: auto; text-align: center; color: var(--dim); }
-  .empty b { color: var(--gold); font-size: 22px; display: block; margin-bottom: 8px; }
-
-  /* 대시보드 */
-  #dash { width: 100%; overflow-y: auto; padding: 24px; display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; align-content: start; }
-  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 18px; }
-  .card h2 { margin: 0 0 12px; font-size: 16px; color: var(--gold); }
-  .big { font-size: 30px; font-weight: 800; }
+  body { margin: 0; font-family: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+  .wrap { max-width: 560px; margin: 0 auto; padding: 32px 18px 48px; display: flex; flex-direction: column; gap: 16px; }
+  h1 { margin: 0 0 4px; font-size: 20px; color: var(--gold); text-align: center; letter-spacing: .5px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 20px; }
+  .card h2 { margin: 0 0 12px; font-size: 14px; color: var(--dim); font-weight: 600; }
+  .hero { text-align: center; padding: 28px 20px; }
+  .hero .emoji { font-size: 54px; line-height: 1; }
+  .hero .title { font-size: 26px; font-weight: 800; margin-top: 12px; }
+  .hero .sub { color: var(--dim); font-size: 14px; margin-top: 8px; }
+  .ok .title { color: var(--green); }
+  .bad .title { color: var(--red); }
+  .wait .title { color: var(--orange); }
+  .reward { display: flex; align-items: center; gap: 12px; justify-content: center; margin-top: 18px; padding: 12px; background: var(--panel2); border-radius: 12px; }
+  .reward img { width: 44px; height: 44px; }
+  .reward b { color: var(--gold); }
+  .big { font-size: 34px; font-weight: 800; font-variant-numeric: tabular-nums; }
   .dim { color: var(--dim); font-size: 13px; }
-  .row { display: flex; gap: 8px; align-items: center; margin-top: 10px; flex-wrap: wrap; }
-  .check { display: flex; align-items: center; gap: 10px; padding: 7px 0; border-bottom: 1px dashed var(--line); font-size: 14px; }
-  .check input { width: 18px; height: 18px; accent-color: var(--gold); }
-  .check.done label { color: var(--dim); text-decoration: line-through; }
-  .check .x { margin-left: auto; color: var(--dim); cursor: pointer; border: none; background: none; }
-  .bar { height: 10px; background: var(--panel2); border-radius: 6px; overflow: hidden; margin-top: 10px; }
-  .bar div { height: 100%; background: linear-gradient(90deg, var(--blue), var(--gold)); }
-  a.link { color: var(--blue); text-decoration: none; }
-  .badge { display: inline-block; padding: 3px 9px; border-radius: 99px; font-size: 12px; font-weight: 700; }
-  .badge.ok { background: #1b3a2a; color: var(--green); }
-  .badge.no { background: #3a1d25; color: var(--red); }
-
-  /* 설정 */
-  #settings { width: 100%; overflow-y: auto; padding: 24px; }
-  .form { max-width: 640px; display: flex; flex-direction: column; gap: 6px; }
-  .form label { margin-top: 14px; font-weight: 700; font-size: 14px; }
-  .form .dim { margin-bottom: 4px; }
-
-  @media (max-width: 700px) { .sidebar { display: none; } header { flex-wrap: wrap; } }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .grid .card { text-align: center; }
+  .hist { display: flex; justify-content: space-between; padding: 9px 0; border-bottom: 1px dashed var(--line); font-size: 14px; }
+  .hist:last-child { border-bottom: none; }
+  a.btn { display: block; text-align: center; padding: 12px; border-radius: 10px; text-decoration: none; font-weight: 700; }
+  a.btn.gold { background: var(--gold); color: #1a1a1a; }
+  a.btn.ghost { background: var(--panel2); color: var(--text); border: 1px solid var(--line); }
+  .links { display: flex; flex-direction: column; gap: 8px; }
+  @media (max-width: 420px) { .grid { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
-<header>
-  <h1>✦ My AI Hub</h1>
-  <nav>
-    <button data-tab="chat" class="active">💬 채팅</button>
-    <button data-tab="dash">🎮 대시보드</button>
-    <button data-tab="settings">⚙️ 설정</button>
-  </nav>
-</header>
+<div class="wrap">
+  <h1>✦ 원신 출석 체크</h1>
 
-<main>
-  <!-- 채팅 -->
-  <section id="chat" class="tab active">
-    <div class="sidebar">
-      <button class="primary" id="newChat">+ 새 대화</button>
-      <div id="convList"></div>
-    </div>
-    <div class="chat-main">
-      <div id="messages"></div>
-      <div class="composer">
-        <textarea id="input" placeholder="메시지를 입력하세요 (Enter 전송, Shift+Enter 줄바꿈)"></textarea>
-        <button class="primary" id="send">전송</button>
-      </div>
-    </div>
-  </section>
+  <div class="card hero wait" id="hero">
+    <div class="emoji">⏳</div>
+    <div class="title">불러오는 중…</div>
+    <div class="sub"></div>
+  </div>
 
-  <!-- 대시보드 -->
-  <section id="dash" class="tab">
+  <div class="grid">
     <div class="card">
-      <h2>📅 원신 출석</h2>
-      <div id="checkinStatus"></div>
-      <div class="row">
-        <a class="link" href="https://act.hoyolab.com/ys/event/signin-sea-v3/index.html?act_id=e202102251931481" target="_blank" rel="noopener">HoYoLAB 출석 페이지 열기 →</a>
-      </div>
-      <div class="row">
-        <button class="ghost" id="markCheckin">오늘 출석했음 ✔</button>
-      </div>
-      <div class="row dim" id="actionsLink"></div>
+      <h2>다음 자동 출석</h2>
+      <div class="big" id="nextRun">--:--:--</div>
+      <div class="dim">매일 새벽 1시 7분쯤</div>
     </div>
-
     <div class="card">
-      <h2>⏰ 다음 초기화까지</h2>
-      <div class="big" id="resetTimer">--:--:--</div>
-      <div class="dim">일일 의뢰 초기화: 매일 새벽 5시 (아시아 서버, 한국 시간)</div>
-      <div class="dim" style="margin-top:6px">출석 보상 초기화: 매일 새벽 1시</div>
+      <h2>일일 의뢰 초기화</h2>
+      <div class="big" id="reset">--:--:--</div>
+      <div class="dim">매일 새벽 5시</div>
     </div>
+  </div>
 
-    <div class="card">
-      <h2>🌙 레진 계산기</h2>
-      <div class="dim">레진은 8분마다 1개 회복, 최대 200개</div>
-      <div class="row">
-        <input type="number" id="resinNow" min="0" max="200" placeholder="지금 레진" style="width:120px">
-        <button class="ghost" id="resinSave">기록</button>
-      </div>
-      <div class="bar"><div id="resinBar" style="width:0%"></div></div>
-      <div style="margin-top:10px" id="resinResult" class="dim">현재 레진을 입력하고 기록을 누르세요.</div>
-    </div>
+  <div class="card">
+    <h2>최근 기록</h2>
+    <div id="history" class="dim">기록이 아직 없어요.</div>
+  </div>
 
-    <div class="card">
-      <h2>✅ 오늘 할 일</h2>
-      <div id="todoList"></div>
-      <div class="row">
-        <input id="todoNew" placeholder="할 일 추가" style="flex:1">
-        <button class="ghost" id="todoAdd">추가</button>
-      </div>
-      <div class="dim" style="margin-top:8px">체크 표시는 매일 새벽 5시에 자동으로 풀려요.</div>
-    </div>
-
-    <div class="card">
-      <h2>🔗 바로가기</h2>
-      <div id="links"></div>
-      <div class="row">
-        <input id="linkName" placeholder="이름" style="width:100px">
-        <input id="linkUrl" placeholder="https://..." style="flex:1">
-        <button class="ghost" id="linkAdd">추가</button>
-      </div>
-    </div>
-  </section>
-
-  <!-- 설정 -->
-  <section id="settings" class="tab">
-    <div class="form">
-      <h2 style="color:var(--gold);margin:0">설정</h2>
-      <p class="dim">여기 입력한 값은 <b>이 브라우저에만</b> 저장돼요. GitHub에는 올라가지 않아요.</p>
-
-      <label for="apiKey">Claude API 키</label>
-      <div class="dim">console.anthropic.com → API Keys에서 발급. sk-ant- 로 시작해요.</div>
-      <input type="password" id="apiKey" placeholder="sk-ant-...">
-
-      <label for="model">모델</label>
-      <select id="model">
-        <option value="claude-haiku-5-5">Claude Haiku 5.5 (빠르고 저렴, 추천)</option>
-        <option value="claude-sonnet-5-5">Claude Sonnet 5.5 (똑똑함)</option>
-        <option value="claude-opus-5-5">Claude Opus 5.5 (가장 똑똑, 비쌈)</option>
-      </select>
-
-      <label for="system">AI 성격 (시스템 프롬프트)</label>
-      <div class="dim">AI가 어떤 말투, 역할로 대답할지 적어요.</div>
-      <textarea id="system" rows="4"></textarea>
-
-      <label for="repo">내 GitHub 레포 (자동 출석 결과 보기용)</label>
-      <div class="dim">예: kimhjrr6495-cmyk/my-ai-hub</div>
-      <input id="repo" placeholder="아이디/레포이름">
-
-      <div class="row" style="margin-top:18px">
-        <button class="primary" id="saveSettings">저장</button>
-        <span id="saved" class="dim"></span>
-      </div>
-    </div>
-  </section>
-</main>
+  <div class="links">
+    <a class="btn gold" id="manual" href="https://act.hoyolab.com/ys/event/signin-sea-v3/index.html?act_id=e202102251931481" target="_blank" rel="noopener">직접 출석하러 가기</a>
+    <a class="btn ghost" href="https://github.com/kimhjrr6495-cmyk/my-ai-hub/actions" target="_blank" rel="noopener">자동 출석 실행 기록 (GitHub)</a>
+  </div>
+</div>
 
 <script>
-// ---------- 저장소 도우미 ----------
-const store = {
-  get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch { return d; } },
-  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
-};
+const REPO = 'kimhjrr6495-cmyk/my-ai-hub';
 const $ = id => document.getElementById(id);
-const esc = s => s.replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
 
-// ---------- 탭 ----------
-document.querySelectorAll('nav button').forEach(b => b.onclick = () => {
-  document.querySelectorAll('nav button').forEach(x => x.classList.toggle('active', x === b));
-  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.id === b.dataset.tab));
-});
+// 출석 날짜 = HoYoLAB 기준(UTC+8). 한국 시간 새벽 1시에 바뀜
+const checkinDate = () => new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10);
 
-// ---------- 설정 ----------
-const DEFAULT_SYSTEM = '너는 친절한 한국어 AI 도우미야. 원신을 잘 알고, 설명은 쉽고 짧게 해 줘.';
-const settings = Object.assign({ apiKey: '', model: 'claude-haiku-5-5', system: DEFAULT_SYSTEM, repo: '' }, store.get('settings', {}));
-$('apiKey').value = settings.apiKey; $('model').value = settings.model; $('system').value = settings.system; $('repo').value = settings.repo;
-$('saveSettings').onclick = () => {
-  settings.apiKey = $('apiKey').value.trim(); settings.model = $('model').value;
-  settings.system = $('system').value; settings.repo = $('repo').value.trim();
-  store.set('settings', settings);
-  $('saved').textContent = '저장됨 ✔'; setTimeout(() => $('saved').textContent = '', 1500);
-  renderActionsLink();
-};
-
-// ---------- 간단한 마크다운 ----------
-function md(src) {
-  const blocks = [];
-  let s = esc(src).replace(/```(\w*)\n?([\s\S]*?)```/g, (_, l, code) => { blocks.push(code); return `\u0000${blocks.length - 1}\u0000`; });
-  s = s.replace(/`([^`\n]+)`/g, '<code>$1</code>')
-       .replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>')
-       .replace(/^#{1,2} (.*)$/gm, '<h3>$1</h3>')
-       .replace(/^#{3,6} (.*)$/gm, '<h4>$1</h4>')
-       .replace(/^(?:[-*] .*(?:\n|$))+/gm, m => '<ul>' + m.trim().split('\n').map(l => `<li>${l.slice(2)}</li>`).join('') + '</ul>')
-       .replace(/^(?:\d+\. .*(?:\n|$))+/gm, m => '<ol>' + m.trim().split('\n').map(l => `<li>${l.replace(/^\d+\. /, '')}</li>`).join('') + '</ol>')
-       .replace(/\n/g, '<br>');
-  return s.replace(/\u0000(\d+)\u0000/g, (_, i) => `<pre><code>${blocks[i]}</code></pre>`);
-}
-
-// ---------- 채팅 ----------
-let convs = store.get('convs', []);
-let currentId = store.get('currentId', null);
-let busy = false;
-const saveConvs = () => { store.set('convs', convs); store.set('currentId', currentId); };
-const current = () => convs.find(c => c.id === currentId);
-
-function newConv() {
-  const c = { id: Date.now().toString(36), title: '새 대화', messages: [] };
-  convs.unshift(c); currentId = c.id; saveConvs(); renderAll();
-}
-function renderConvList() {
-  $('convList').innerHTML = '';
-  convs.forEach(c => {
-    const d = document.createElement('div');
-    d.className = 'conv' + (c.id === currentId ? ' active' : '');
-    d.innerHTML = `<span>${esc(c.title)}</span><button class="del" title="삭제" style="background:none;border:none;cursor:pointer">✕</button>`;
-    d.onclick = () => { currentId = c.id; saveConvs(); renderAll(); };
-    d.querySelector('.del').onclick = e => {
-      e.stopPropagation();
-      convs = convs.filter(x => x.id !== c.id);
-      if (currentId === c.id) currentId = convs[0]?.id ?? null;
-      saveConvs(); renderAll();
-    };
-    $('convList').appendChild(d);
-  });
-}
-function addBubble(role, text) {
-  const d = document.createElement('div');
-  d.className = 'msg ' + role;
-  d.innerHTML = role === 'user' ? esc(text).replace(/\n/g, '<br>') : md(text);
-  $('messages').appendChild(d);
-  $('messages').scrollTop = $('messages').scrollHeight;
-  return d;
-}
-function renderMessages() {
-  $('messages').innerHTML = '';
-  const c = current();
-  if (!c || c.messages.length === 0) {
-    $('messages').innerHTML = `<div class="empty"><b>무엇을 도와줄까요?</b>${settings.apiKey ? '아래에 메시지를 입력해 보세요.' : '먼저 ⚙️ 설정에서 Claude API 키를 넣어 주세요.'}</div>`;
-    return;
-  }
-  c.messages.forEach(m => addBubble(m.role, m.content));
-}
-function renderAll() { renderConvList(); renderMessages(); }
-
-async function send() {
-  const text = $('input').value.trim();
-  if (!text || busy) return;
-  if (!settings.apiKey) { addBubble('error', '⚙️ 설정 탭에서 API 키를 먼저 저장해 주세요.'); return; }
-  if (!current()) newConv();
-  const c = current();
-  if (c.messages.length === 0) { $('messages').innerHTML = ''; c.title = text.slice(0, 24); }
-  c.messages.push({ role: 'user', content: text });
-  $('input').value = '';
-  addBubble('user', text);
-  saveConvs(); renderConvList();
-
-  busy = true; $('send').disabled = true;
-  const bubble = addBubble('assistant', '…');
-  let reply = '';
-  try {
-    const res = await fetch('https://api.anthropic.com/v1/messages', {
-      method: 'POST',
-      headers: {
-        'content-type': 'application/json',
-        'x-api-key': settings.apiKey,
-        'anthropic-version': '2023-06-01',
-        'anthropic-dangerous-direct-browser-access': 'true'
-      },
-      body: JSON.stringify({
-        model: settings.model, max_tokens: 4096, stream: true,
-        system: settings.system || undefined,
-        messages: c.messages.slice(-40)
-      })
-    });
-    if (!res.ok) {
-      let msg = `오류 ${res.status}`;
-      try { const j = await res.json(); msg += ': ' + (j.error?.message || ''); } catch {}
-      if (res.status === 401) msg += ' (API 키가 틀렸어요)';
-      if (res.status === 400 && /credit/i.test(msg)) msg += ' (크레딧 충전이 필요해요)';
-      throw new Error(msg);
-    }
-    const reader = res.body.getReader();
-    const dec = new TextDecoder();
-    let buf = '';
-    while (true) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      buf += dec.decode(value, { stream: true });
-      const events = buf.split('\n\n'); buf = events.pop();
-      for (const ev of events) {
-        const line = ev.split('\n').find(l => l.startsWith('data: '));
-        if (!line) continue;
-        const data = JSON.parse(line.slice(6));
-        if (data.type === 'content_block_delta' && data.delta?.type === 'text_delta') {
-          reply += data.delta.text;
-          bubble.innerHTML = md(reply);
-          $('messages').scrollTop = $('messages').scrollHeight;
-        } else if (data.type === 'error') {
-          throw new Error(data.error?.message || '스트리밍 오류');
-        }
-      }
-    }
-    c.messages.push({ role: 'assistant', content: reply || '(빈 응답)' });
-  } catch (e) {
-    bubble.remove();
-    c.messages.pop(); // 실패한 질문은 기록에서 빼서 다시 보낼 수 있게
-    $('input').value = text;
-    addBubble('error', '⚠️ ' + e.message);
-  } finally {
-    busy = false; $('send').disabled = false; saveConvs();
-  }
-}
-$('send').onclick = send;
-$('input').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); send(); } });
-$('newChat').onclick = newConv;
-renderAll();
-
-// ---------- 시간 도우미 (한국 시간 기준) ----------
-// "게임 날짜": 새벽 resetHour시 이전이면 전날로 침
-function gameDay(resetHour) {
-  const kst = new Date(Date.now() + 9 * 3600e3 - resetHour * 3600e3);
-  return kst.toISOString().slice(0, 10);
-}
-function msUntilKst(hour) {
+// 다음 한국 시간 h시 m분까지 남은 ms
+function msUntilKst(h, m = 0) {
   const now = Date.now();
-  const kstNow = new Date(now + 9 * 3600e3);
-  const target = new Date(Date.UTC(kstNow.getUTCFullYear(), kstNow.getUTCMonth(), kstNow.getUTCDate(), hour) - 9 * 3600e3);
-  if (target.getTime() <= now) target.setTime(target.getTime() + 86400e3);
-  return target.getTime() - now;
+  const k = new Date(now + 9 * 3600e3);
+  let t = Date.UTC(k.getUTCFullYear(), k.getUTCMonth(), k.getUTCDate(), h, m) - 9 * 3600e3;
+  if (t <= now) t += 86400e3;
+  return t - now;
 }
 const fmt = ms => { const s = Math.floor(ms / 1000); return [s / 3600, (s % 3600) / 60, s % 60].map(n => String(Math.floor(n)).padStart(2, '0')).join(':'); };
+const kstTime = iso => new Date(iso).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' });
 
-// ---------- 출석 ----------
-function renderCheckin() {
-  const done = store.get('checkinDay', '') === gameDay(1);
-  $('checkinStatus').innerHTML = done ? '<span class="badge ok">오늘 출석 완료</span>' : '<span class="badge no">아직 출석 안 함</span>';
-}
-$('markCheckin').onclick = () => { store.set('checkinDay', gameDay(1)); renderCheckin(); };
-function renderActionsLink() {
-  $('actionsLink').innerHTML = settings.repo
-    ? `자동 출석 기록: <a class="link" target="_blank" rel="noopener" href="https://github.com/${encodeURI(settings.repo)}/actions">GitHub Actions 보기 →</a>`
-    : '자동 출석 결과를 보려면 설정에서 레포 이름을 넣어 주세요.';
-}
-renderCheckin(); renderActionsLink();
-
-// ---------- 레진 ----------
-function renderResin() {
-  const r = store.get('resin', null);
-  if (!r) return;
-  const MAX = 200, PER = 8 * 60e3;
-  const now = Math.min(MAX, r.value + Math.floor((Date.now() - r.at) / PER));
-  $('resinBar').style.width = (now / MAX * 100) + '%';
-  if (now >= MAX) { $('resinResult').innerHTML = `<b style="color:var(--red)">레진이 가득 찼어요! (200/200)</b>`; return; }
-  const fullAt = new Date(r.at + (MAX - r.value) * PER);
-  const t = fullAt.toLocaleString('ko-KR', { timeZone: 'Asia/Seoul', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' });
-  $('resinResult').innerHTML = `지금 약 <b>${now}</b>/200 · 가득 차는 시간 <b>${t}</b> (${fmt(fullAt - Date.now())} 남음)`;
-}
-$('resinSave').onclick = () => {
-  const v = Math.max(0, Math.min(200, parseInt($('resinNow').value, 10)));
-  if (isNaN(v)) return;
-  store.set('resin', { value: v, at: Date.now() }); $('resinNow').value = ''; renderResin();
+const LABEL = {
+  signed:  { e: '🎉', t: '자동 출석 성공' },
+  already: { e: '✅', t: '출석 완료' },
+  captcha: { e: '⚠️', t: '직접 출석 필요' },
+  error:   { e: '❌', t: '자동 출석 실패' }
 };
 
-// ---------- 할 일 ----------
-let todos = store.get('todos', ['HoYoLAB 출석', '일일 의뢰 4개', '레진 소모', '주전자 화폐 수확'].map(t => ({ text: t })));
-function renderTodos() {
-  const today = gameDay(5);
-  $('todoList').innerHTML = '';
-  todos.forEach((t, i) => {
-    const done = t.doneDay === today;
-    const d = document.createElement('div');
-    d.className = 'check' + (done ? ' done' : '');
-    d.innerHTML = `<input type="checkbox" id="t${i}" ${done ? 'checked' : ''}><label for="t${i}">${esc(t.text)}</label><button class="x" title="삭제">✕</button>`;
-    d.querySelector('input').onchange = e => { t.doneDay = e.target.checked ? today : null; store.set('todos', todos); renderTodos(); };
-    d.querySelector('.x').onclick = () => { todos.splice(i, 1); store.set('todos', todos); renderTodos(); };
-    $('todoList').appendChild(d);
-  });
+function setHero(cls, emoji, title, sub, reward) {
+  const h = $('hero');
+  h.className = 'card hero ' + cls;
+  h.innerHTML = `<div class="emoji">${emoji}</div><div class="title">${esc(title)}</div><div class="sub">${sub}</div>` +
+    (reward ? `<div class="reward">${/^https:\/\//.test(reward.icon) ? `<img src="${esc(reward.icon)}" alt="">` : ''}<div>오늘 보상<br><b>${esc(reward.name)} ×${esc(reward.count)}</b></div></div>` : '');
 }
-$('todoAdd').onclick = () => { const v = $('todoNew').value.trim(); if (!v) return; todos.push({ text: v }); $('todoNew').value = ''; store.set('todos', todos); renderTodos(); };
-renderTodos();
 
-// ---------- 바로가기 ----------
-let links = store.get('links', [
-  { name: 'HoYoLAB', url: 'https://www.hoyolab.com/' },
-  { name: '원신 공식', url: 'https://genshin.hoyoverse.com/ko' },
-  { name: 'Claude 콘솔', url: 'https://console.anthropic.com/' }
-]);
-function renderLinks() {
-  $('links').innerHTML = '';
-  links.forEach((l, i) => {
-    const d = document.createElement('div');
-    d.className = 'check';
-    d.innerHTML = `<a class="link" target="_blank" rel="noopener"></a><button class="x" title="삭제">✕</button>`;
-    const a = d.querySelector('a'); a.textContent = l.name; a.href = /^https?:\/\//.test(l.url) ? l.url : '#';
-    d.querySelector('.x').onclick = () => { links.splice(i, 1); store.set('links', links); renderLinks(); };
-    $('links').appendChild(d);
-  });
+function render(s) {
+  const today = checkinDate();
+  const isToday = s && s.date === today;
+  const ok = isToday && (s.result === 'signed' || s.result === 'already');
+
+  if (ok) {
+    setHero('ok', LABEL[s.result].e, '오늘 출석 완료!', `이번 달 ${esc(s.totalDays)}일째 · ${kstTime(s.at)} 확인`, s.reward);
+  } else if (isToday) {
+    setHero('bad', LABEL[s.result]?.e || '❌', LABEL[s.result]?.t || '실패', `${esc(s.message)}<br>아래 버튼으로 직접 출석해 주세요.`);
+  } else {
+    setHero('wait', '⏳', '아직 오늘 기록 없음', '자동 출석이 돌기 전이거나 늦어지고 있어요.<br>새벽 1시~2시 사이에 다시 확인해 보세요.');
+  }
+  $('manual').style.display = ok ? 'none' : 'block';
+
+  const hist = s?.history || [];
+  if (hist.length) {
+    $('history').className = '';
+    $('history').innerHTML = hist.slice(0, 10).map(h => {
+      const l = LABEL[h.result] || { e: '•', t: h.result };
+      return `<div class="hist"><span>${esc(h.date.slice(5).replace('-', '/'))}</span><span>${l.e} ${esc(l.t)}</span></div>`;
+    }).join('');
+  }
 }
-$('linkAdd').onclick = () => {
-  const name = $('linkName').value.trim(), url = $('linkUrl').value.trim();
-  if (!name || !/^https?:\/\//.test(url)) return;
-  links.push({ name, url }); $('linkName').value = $('linkUrl').value = ''; store.set('links', links); renderLinks();
-};
-renderLinks();
 
-// ---------- 1초마다 갱신 ----------
-setInterval(() => {
-  $('resetTimer').textContent = fmt(msUntilKst(5));
-  renderResin();
-}, 1000);
-$('resetTimer').textContent = fmt(msUntilKst(5)); renderResin();
-let lastDay = gameDay(5), lastCheckDay = gameDay(1);
-setInterval(() => {
-  if (gameDay(5) !== lastDay) { lastDay = gameDay(5); renderTodos(); }
-  if (gameDay(1) !== lastCheckDay) { lastCheckDay = gameDay(1); renderCheckin(); }
-}, 30e3);
+async function load() {
+  const urls = [
+    `https://raw.githubusercontent.com/${REPO}/main/status.json?t=${Date.now()}`,
+    `./status.json?t=${Date.now()}`
+  ];
+  for (const u of urls) {
+    try {
+      const r = await fetch(u, { cache: 'no-store' });
+      if (r.ok) { render(await r.json()); return; }
+    } catch {}
+  }
+  render(null);
+}
+
+function tick() {
+  $('nextRun').textContent = fmt(msUntilKst(1, 7));
+  $('reset').textContent = fmt(msUntilKst(5));
+}
+tick(); setInterval(tick, 1000);
+load(); setInterval(load, 5 * 60e3); // 5분마다 새로고침
 </script>
 </body>
 </html>
