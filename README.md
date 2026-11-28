@@ -1,11 +1,50 @@
-# ✦ 원신 출석 체크
+# ✦ My Hub
 
-GitHub Actions가 매일 HoYoLAB 원신 출석을 대신 해 주고,
-사이트에서 오늘 출석이 됐는지 확인할 수 있어요.
+나만 쓰는 개인 허브 사이트예요. 맨 위에 시계와 타이머, 아래에 기능 카드들이 있어요.
 
 - 사이트: https://kimhjrr6495-cmyk.github.io/my-ai-hub/
-- 자동 출석: 매일 한국 시간 새벽 1시 7분쯤 (조금 늦을 수 있음)
-- 결과는 `status.json`에 저장되고 사이트가 그걸 보여줘요
+- 지금 있는 기능: 원신 자동 출석 결과, 바로가기
+
+## 파일 구조
+
+```
+index.html            뼈대 (새 기능 파일을 여기에 한 줄 추가)
+css/style.css         디자인
+js/main.js            맨 위 시계·타이머 (TIMERS 목록) + 공용 도우미
+js/widgets/*.js       기능 카드 하나당 파일 하나
+scripts/checkin.mjs   원신 자동 출석 (GitHub Actions가 실행)
+status.json           자동 출석 결과 (자동 생성, 직접 수정 X)
+```
+
+## 새 기능 추가하는 법
+
+1. `js/widgets/새기능.js` 파일을 만들고:
+   ```js
+   addWidget({
+     title: '🎯 새 기능',
+     render(body) {
+       body.innerHTML = '여기에 내용';
+     },
+   });
+   ```
+2. `index.html` 맨 아래에 `<script src="js/widgets/새기능.js"></script>` 한 줄 추가
+
+AI한테 맡길 때는 "js/widgets 폴더에 addWidget으로 ○○ 카드 만들어줘"라고 하면 돼요.
+
+## 타이머 추가하는 법
+
+`js/main.js` 맨 위 `TIMERS`에 한 줄 추가:
+```js
+{ label: '이름', hour: 4, minute: 0 },              // 매일 새벽 4시
+{ label: '이름', hour: 5, minute: 0, days: [1] },   // 월요일만 (0=일 ~ 6=토)
+```
+
+---
+
+# 원신 자동 출석
+
+- 매일 한국 시간 새벽 1시 7분쯤 (조금 늦을 수 있음)
+- 결과는 `status.json`에 저장되고 사이트의 원신 카드가 그걸 보여줘요
 
 ## 쿠키 넣는 법 (처음 한 번, 또는 만료됐을 때)
 
