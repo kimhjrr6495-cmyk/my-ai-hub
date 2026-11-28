@@ -49,16 +49,41 @@ const Hub = {
   kstTime: iso => new Date(iso).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' }),
 };
 
+// ---------- 이름 바꾸기 (클릭해서 수정, 이 브라우저에 저장) ----------
+// 사용법: Hub.editable(요소, '저장키', '기본 이름')
+Hub.editable = (el, key, fallback) => {
+  const show = () => { el.textContent = Hub.load(key, fallback); };
+  el.classList.add('editable');
+  el.title = '클릭해서 이름 바꾸기';
+  el.onclick = () => {
+    const input = document.createElement('input');
+    input.value = Hub.load(key, fallback);
+    input.maxLength = 30;
+    el.replaceWith(input); input.focus(); input.select();
+    const done = () => {
+      const v = input.value.trim();
+      Hub.save(key, v || fallback);
+      input.replaceWith(el); show();
+    };
+    input.onblur = done;
+    input.onkeydown = e => { if (e.key === 'Enter' && !e.isComposing) input.blur(); if (e.key === 'Escape') { input.value = ''; input.blur(); } };
+  };
+  show();
+};
+
 // ---------- 기능 카드 붙이기 ----------
-// 사용법: addWidget({ title: '🎮 이름', render(body) { body.innerHTML = '...'; } })
-function addWidget({ title, render }) {
+// 사용법: addWidget({ title: '🎮 이름', wide: true(넓은 카드, 선택), render(body) { body.innerHTML = '...'; } })
+function addWidget({ title, render, wide = false }) {
   const card = document.createElement('section');
-  card.className = 'card';
+  card.className = 'card' + (wide ? ' wide' : '');
   card.innerHTML = `<h2>${title}</h2><div class="body"></div>`;
   document.getElementById('widgets').appendChild(card);
   try { render(card.querySelector('.body')); }
   catch (e) { card.querySelector('.body').innerHTML = `<div class="dim">오류: ${Hub.esc(e.message)}</div>`; }
 }
+
+// ---------- 사이트 이름 (클릭해서 바꾸기) ----------
+Hub.editable(document.getElementById('brand'), 'hubName', '✦ My Hub');
 
 // ---------- 시계 + 타이머 그리기 ----------
 const timersEl = document.getElementById('timers');

@@ -1,6 +1,7 @@
 // 원신 HoYoLAB 일일 출석 자동화 스크립트
 // GitHub Actions가 매일 실행합니다. 쿠키는 GitHub Secrets(HOYOLAB_COOKIE)에서만 읽어요.
-// 결과는 status.json에 저장되고, 사이트(index.html)가 그 파일을 읽어서 보여줘요.
+// 결과는 status.json에 저장되고, 사이트(js/widgets/genshin.js)가 그 파일을 읽어서 보여줘요.
+// ※ status.json은 공개 레포에 올라가니까 UID 같은 개인 정보는 저장하지 않아요.
 
 import { readFileSync, writeFileSync } from 'node:fs';
 
@@ -15,9 +16,12 @@ const checkinDate = new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10)
 let prev = { history: [] };
 try { prev = JSON.parse(readFileSync(STATUS_FILE, 'utf8')); } catch {}
 
-function save(result, message, extra = {}) {
+let extra = {}; // 이번 달 보상판, 출석 일수 등 (아래에서 채움)
+
+function save(result, message) {
   const entry = { date: checkinDate, result, message, at: new Date().toISOString() };
-  const history = [entry, ...(prev.history || []).filter(h => h.date !== checkinDate)].slice(0, 30);
+  // 연속 출석 계산용으로 1년치 기록 보관
+  const history = [entry, ...(prev.history || []).filter(h => h.date !== checkinDate)].slice(0, 400);
   const status = { ...entry, ...extra, history };
   writeFileSync(STATUS_FILE, JSON.stringify(status, null, 2) + '\n');
   const ok = result === 'signed' || result === 'already';
@@ -47,11 +51,8 @@ async function call(path, options = {}) {
 
 // 이번 달 보상 목록 (실패해도 출석에는 지장 없음)
 const home = await call(`home?lang=ko-kr&act_id=${ACT_ID}`);
-const awards = home.data?.awards || [];
-const rewardFor = day => {
-  const a = awards[day - 1];
-  return a ? { name: a.name, count: a.cnt, icon: a.icon } : null;
-};
+extra.month = home.data?.month ?? null;
+extra.awards = (home.data?.awards || []).map(a => ({ name: a.name, count: a.cnt, icon: a.icon }));
 
 const info = await call(`info?lang=ko-kr&act_id=${ACT_ID}`);
 if (info.retcode !== 0) {
@@ -59,19 +60,21 @@ if (info.retcode !== 0) {
 }
 
 const days = info.data?.total_sign_day ?? 0;
+extra.totalDays = days;
 
 if (info.data?.is_sign) {
-  save('already', `✅ 오늘은 이미 출석했어요. (이번 달 ${days}일째)`, { totalDays: days, reward: rewardFor(days) });
+  save('already', `✅ 오늘은 이미 출석했어요. (이번 달 ${days}일째)`);
 }
 
 const sign = await call(`sign?lang=ko-kr`, { method: 'POST', body: JSON.stringify({ act_id: ACT_ID }) });
 
 if (sign.data?.gt_result?.is_risk) {
-  save('captcha', '⚠️ HoYoLAB이 보안 문자(캡차)를 요구했어요. 오늘은 직접 출석해 주세요.', { totalDays: days });
+  save('captcha', '⚠️ HoYoLAB이 보안 문자(캡차)를 요구했어요. 오늘은 직접 출석해 주세요.');
 } else if (sign.retcode === 0) {
-  save('signed', `🎉 출석 성공! (이번 달 ${days + 1}일째)`, { totalDays: days + 1, reward: rewardFor(days + 1) });
+  extra.totalDays = days + 1;
+  save('signed', `🎉 출석 성공! (이번 달 ${days + 1}일째)`);
 } else if (sign.retcode === -5003) {
-  save('already', `✅ 이미 출석한 상태예요. (이번 달 ${days}일째)`, { totalDays: days, reward: rewardFor(days) });
+  save('already', `✅ 이미 출석한 상태예요. (이번 달 ${days}일째)`);
 } else {
-  save('error', `❌ 출석 실패 (retcode ${sign.retcode}: ${sign.message})`, { totalDays: days });
+  save('error', `❌ 출석 실패 (retcode ${sign.retcode}: ${sign.message})`);
 }

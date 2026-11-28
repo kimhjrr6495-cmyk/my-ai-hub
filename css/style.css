@@ -52,3 +52,46 @@ a.link { color: var(--blue); text-decoration: none; }
   .timer .left { font-size: 14px; white-space: nowrap; }
   .grid { padding: 16px; grid-template-columns: 1fr; }
 }
+
+/* 클릭해서 이름 바꾸는 글자 */
+.editable { cursor: pointer; border-bottom: 1px dashed transparent; }
+.editable:hover { border-bottom-color: var(--dim); }
+.editable::after { content: ' ✏️'; font-size: .7em; opacity: 0; }
+.editable:hover::after { opacity: .7; }
+.brand input { font-size: 16px; width: 180px; }
+
+/* 넓은 카드 (2칸 차지) */
+.card.wide { grid-column: span 2; }
+@media (max-width: 720px) { .card.wide { grid-column: auto; } }
+
+/* 원신: 계정 줄 + 현황 숫자 */
+.acct { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 6px; }
+.acct .name { font-size: 18px; font-weight: 800; }
+.acct input { font-size: 16px; width: 200px; }
+.genshin-top { display: grid; grid-template-columns: 1fr 1.3fr; gap: 16px; align-items: center; }
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.stat { background: var(--panel2); border-radius: 12px; padding: 12px 6px; text-align: center; }
+.stat b { display: block; font-size: 24px; font-variant-numeric: tabular-nums; }
+.stat b.fire { color: var(--orange); }
+.stat b.good { color: var(--green); }
+.stat b.bad { color: var(--red); }
+.stat span { font-size: 12px; color: var(--dim); }
+.stat-note { font-size: 11px; color: var(--dim); margin-top: 6px; text-align: right; }
+
+/* 원신: 이번 달 보상판 */
+.awards { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; margin-top: 16px; }
+.award { background: #e9e2d0; border-radius: 10px; overflow: hidden; text-align: center; color: #6b5d45; position: relative; }
+.award .pic { background: #b8ad97; padding: 6px 4px 2px; position: relative; }
+.award img { width: 100%; max-width: 54px; aspect-ratio: 1; display: block; margin: 0 auto; background: #f6f1e4; border-radius: 50%; }
+.award .cnt { font-size: 11px; font-weight: 700; color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.4); }
+.award .day { font-size: 11px; padding: 3px 0; font-weight: 700; }
+.award.done { opacity: .45; }
+.award.done .pic::after { content: '✔'; position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 30px; color: #4caf50; text-shadow: 0 0 4px #fff; }
+.award.today { outline: 3px solid var(--gold); opacity: 1; }
+.award.next { outline: 2px dashed var(--gold); }
+.more { display: block; margin: 10px auto 0; background: none; border: none; color: var(--dim); cursor: pointer; font-family: inherit; font-size: 13px; }
+@media (max-width: 720px) {
+  .genshin-top { grid-template-columns: 1fr; }
+  .awards { gap: 5px; }
+  .award .day, .award .cnt { font-size: 10px; }
+}
