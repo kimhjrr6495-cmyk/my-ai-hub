@@ -1,0 +1,20 @@
+name: 원신 자동 출석
+
+on:
+  schedule:
+    # 매일 한국 시간 새벽 1시 7분 (UTC 16:07). 출석 초기화(새벽 1시) 직후
+    - cron: '7 16 * * *'
+  workflow_dispatch: # Actions 탭에서 "Run workflow" 버튼으로 바로 실행 가능
+
+jobs:
+  checkin:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: 출석하기
+        run: node scripts/checkin.mjs
+        env:
+          HOYOLAB_COOKIE: ${{ secrets.HOYOLAB_COOKIE }}
