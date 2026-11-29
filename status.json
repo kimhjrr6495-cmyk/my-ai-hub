@@ -1,8 +1,8 @@
 {
-  "date": "2026-11-29",
+  "date": "2026-11-30",
   "result": "signed",
-  "message": "🎉 출석 성공! (이번 달 2일째)",
-  "at": "2026-11-28T22:27:01.507Z",
+  "message": "🎉 출석 성공! (이번 달 3일째)",
+  "at": "2026-11-29T22:37:59.579Z",
   "month": 11,
   "awards": [
     {
@@ -156,8 +156,14 @@
       "icon": "https://webstatic.hoyoverse.com/upload/static-resource/2022/08/12/bddc10e07950d708a371861e7be32928_4601996924011219727.png"
     }
   ],
-  "totalDays": 2,
+  "totalDays": 3,
   "history": [
+    {
+      "date": "2026-11-30",
+      "result": "signed",
+      "message": "🎉 출석 성공! (이번 달 3일째)",
+      "at": "2026-11-29T22:37:59.579Z"
+    },
     {
       "date": "2026-11-29",
       "result": "signed",
